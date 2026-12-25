@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blocks jingles</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #cfe9f7; color: #26323f; margin: 0; padding: 24px; }
+  h1 { margin: 0 0 6px; } p { margin: 0 0 18px; max-width: 560px; }
+  button { display: flex; align-items: center; gap: 14px; width: min(560px, 100%); margin: 0 0 12px; padding: 16px 18px; font: inherit; font-size: 20px;
+           text-align: left; color: inherit; background: #fffaf0; border: 4px solid #e8dcc4; border-radius: 20px; box-shadow: 0 5px 0 rgba(0,0,0,.1); cursor: pointer; }
+  button.on { border-color: #26323f; background: #fff3c9; }
+  button b { width: 34px; text-align: center; } button small { margin-left: auto; color: #5b6673; font-size: 14px; }
+</style>
+</head>
+<body>
+<h1>Blocks jingles</h1>
+<p>Tap one to hear it loop, tap again to stop. The last one is the one the app plays on its home screen and menus. The same tunes are here as .wav files.</p>
+<div id="list"></div>
+<script src="jingles.js"></script>
+<script>
+(function () {
+  var ctx = null, playing = null, on = -1, list = document.getElementById('list');
+  BlocksJingle.list.forEach(function (j, i) {
+    var b = document.createElement('button');
+    b.innerHTML = '<b></b><span></span><small></small>';
+    b.children[0].textContent = i; b.children[1].textContent = j.name; b.children[2].textContent = i === BlocksJingle.home ? 'in the app' : j.bpm + ' beats a minute';
+    b.addEventListener('click', function () {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === 'suspended') ctx.resume();
+      if (playing) playing.stop();
+      Array.prototype.forEach.call(list.children, function (c) { c.classList.remove('on'); });
+      if (on === i) { on = -1; playing = null; return; }
+      on = i; playing = BlocksJingle.start(ctx, i); b.classList.add('on');
+    });
+    list.appendChild(b);
+  });
+})();
+</script>
+</body>
+</html>

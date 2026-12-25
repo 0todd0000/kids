@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Blocks</title>
+<link rel="stylesheet" href="style.css?v=20261223f">
+<script>
+/* Trouble report: if the app does not start (a file fails to load, or a script error stops it), a small
+   box says what happened, so that a tablet without a developer console can still show the cause. */
+(function () {
+  var notes = [], loaded = [], t0 = Date.now(), box = null;
+  function show() {
+    if (!document.body) return;
+    if (!box) {
+      box = document.createElement('div');
+      box.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:99999;background:#fff;color:#222;border:3px solid #e3352f;border-radius:10px;padding:10px 12px;font:14px/1.4 -apple-system,sans-serif;white-space:pre-wrap;word-break:break-word;max-height:70%;overflow:auto';
+      box.onclick = function () { box.style.display = 'none'; };
+      document.body.appendChild(box);
+    }
+    box.style.display = 'block';
+    box.textContent = 'Blocks had a problem starting (tap to hide)\n' + notes.join('\n') + '\nLoaded: ' + (loaded.join(', ') || 'nothing yet') + '\n' + navigator.userAgent;
+  }
+  function note(text) { notes.push(((Date.now() - t0) / 1000).toFixed(1) + ' s  ' + text); show(); }
+  window.addEventListener('error', function (e) {
+    var el = e.target;
+    if (el && el !== window && (el.src || el.href)) note('Could not load ' + (el.src || el.href));
+    else note('Error: ' + e.message + ' (' + String(e.filename || '').split('/').pop() + ':' + e.lineno + ')');
+  }, true);
+  window.addEventListener('unhandledrejection', function (e) { note('Error: ' + (e.reason && e.reason.message || e.reason)); });
+  window.bbLoaded = function (name) { loaded.push(name); };
+  window.addEventListener('DOMContentLoaded', function () {
+    if (notes.length) show();
+    setTimeout(function () { if (loaded.length < 8) note('Still waiting for files after 12 seconds'); }, 12000);
+  });
+})();
+</script>
+</head>
+<body>
+<aside id="menu">
+  <div class="logo" id="logo-home" role="button" aria-label="Blocks: home"></div>
+  <div id="frames">
+    <section class="frame" id="colors-frame">
+      <button class="frame-head" id="colors-head" title="Show or hide the colors"><i id="color-dot"></i><span>Colors</span><b></b></button>
+      <div id="colors"></div>
+    </section>
+    <section class="frame" id="blocks-frame">
+      <div class="frame-head"><span>Blocks</span></div>
+      <select id="page" aria-label="Block page"></select>
+      <div id="basic-opts" class="opts" hidden>
+        <div class="opt"><span>Block</span><div><button data-v="false">Thick</button><button data-v="true">Thin</button></div></div>
+      </div>
+      <div id="custom-opts" class="opts" hidden>
+        <select id="custom-mode" aria-label="How to size the block"><option value="rel">Relative</option><option value="abs">Absolute</option></select>
+        <div id="custom-rel">
+          <div class="size slide"><span>Size</span><input id="custom-size" type="range" min="1" max="12" step="1" aria-label="Size"><b id="custom-size-val">4</b></div>
+          <div class="size slide"><span>Aspect</span><input id="custom-aspect" type="range" min="-7" max="7" step="1" aria-label="Aspect"><b id="custom-aspect-val" class="wide">4 × 2</b></div>
+        </div>
+        <div id="custom-abs" hidden>
+          <div class="size slide"><span>Length</span><input id="custom-w" type="range" min="1" max="12" step="1" aria-label="Length"><b id="custom-w-val">4</b></div>
+          <div class="size slide"><span>Width</span><input id="custom-d" type="range" min="1" max="12" step="1" aria-label="Width"><b id="custom-d-val">2</b></div>
+        </div>
+        <div class="opt"><span>Block</span><div><button data-v="false">Thick</button><button data-v="true">Thin</button></div></div>
+      </div>
+      <div id="tire-opts" class="opts" hidden>
+        <div class="opt"><span>Tire size</span><div><button data-k="size" data-v="s">Small</button><button data-k="size" data-v="b">Big</button><button data-k="size" data-v="h">Huge</button></div></div>
+        <div class="opt"><span>Tires</span><div><button data-k="count" data-v="1">1</button><button data-k="count" data-v="2">2</button></div></div>
+        <div class="opt"><span>Block</span><div><button data-k="thin" data-v="false">Thick</button><button data-k="thin" data-v="true">Thin</button></div></div>
+        <div class="opt"><span>Block width</span><div><button data-k="len" data-v="2">2</button><button data-k="len" data-v="4">4</button><button data-k="len" data-v="6">6</button><button data-k="len" data-v="8">8</button></div></div>
+      </div>
+      <div id="blocks"></div>
+    </section>
+  </div>
+  <div id="foot">
+    <button id="home" class="round" title="Back" aria-label="Back" data-icon="back" data-box="36x34"></button>
+    <button class="round" data-pop="file" title="File" aria-label="File" data-icon="file" data-box="28x28"></button>
+    <button class="round" data-pop="base" title="Base and background" aria-label="Base and background" data-icon="base" data-box="30x28"></button>
+    <button class="round fs" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><g fill="none" stroke="#26323f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path class="fs-in" d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/><path class="fs-out" d="M9 3v6H3M21 9h-6V3M15 21v-6h6M3 15h6v6"/></g></svg></button>
+  </div>
+  <div class="pop" id="pop-base" hidden>
+    <div id="base">
+      <select id="base-mode" aria-label="How to size the base"><option value="rel">Relative</option><option value="abs">Absolute</option></select>
+      <div id="base-rel">
+        <div class="size"><span>Size</span><input id="base-size" type="range" min="4" max="32" step="2" aria-label="Size"><b id="base-size-val">24</b></div>
+        <div class="size"><span>Aspect</span><input id="base-aspect" type="range" min="-7" max="7" step="1" aria-label="Aspect"><b id="base-aspect-val" class="wide">24 × 24</b></div>
+      </div>
+      <div id="base-abs" hidden>
+        <div class="size"><span>Width</span><input id="base-w" type="range" min="4" max="32" step="2" aria-label="Width"><b id="base-w-val">24</b></div>
+        <div class="size"><span>Length</span><input id="base-d" type="range" min="4" max="32" step="2" aria-label="Length"><b id="base-d-val">24</b></div>
+      </div>
+      <div class="scene"><span>Background</span><select id="backdrop" aria-label="Background"></select></div>
+    </div>
+  </div>
+  <div class="pop" id="pop-file" hidden>
+    <button id="f-new">New</button>
+    <button id="f-models">Models</button>
+    <button id="f-open">Open</button>
+    <button id="f-save">Save</button>
+    <hr>
+    <button id="f-image">Save image</button>
+    <button id="f-movie">Save movie</button>
+    <input id="f-file" type="file" accept=".json,application/json" hidden>
+  </div>
+  <div id="bin">Click here to remove</div>
+</aside>
+<button id="menu-toggle" title="Show or hide the menu" aria-label="Show or hide the menu"><i></i></button>
+<main id="stage">
+  <canvas id="view"></canvas>
+  <div id="tools">   <!-- three groups: tools | functions | modes -->
+    <button id="t-add" class="tool on" title="Add the current block"><b data-icon="add" data-box="40x26"></b>Add</button>
+    <button id="t-grab" class="tool" title="Grab a block or a group and move it"><b data-icon="grab" data-box="40x26"></b>Grab</button>
+    <button id="t-select" class="tool" title="Tap blocks to select them, then press Group, Paint or Erase"><b data-icon="select" data-box="40x26"></b>Select</button>
+    <i></i>
+    <button id="t-group" class="tool" title="Group blocks so they act as one"><b><svg viewBox="0 0 34 24" width="34" height="24"><g stroke="#26323f" stroke-width="1.2" stroke-linejoin="round"><rect x="5" y="2" width="4" height="3" rx="1" fill="#e3352f"/><rect x="11" y="2" width="4" height="3" rx="1" fill="#e3352f"/><rect x="3" y="5" width="14" height="9" rx="1.5" fill="#e3352f"/><rect x="12" y="11" width="4" height="3" rx="1" fill="#2166c9"/><rect x="18" y="11" width="4" height="3" rx="1" fill="#2166c9"/><rect x="24" y="11" width="4" height="3" rx="1" fill="#2166c9"/><rect x="10" y="14" width="20" height="8" rx="1.5" fill="#2166c9"/></g></svg></b><em>Group</em></button>
+    <button id="t-ungroup" class="tool" title="Split a group into its parts"><b><svg viewBox="0 0 42 24" width="42" height="24"><g stroke="#26323f" stroke-width="1.2" stroke-linejoin="round"><rect x="3" y="1" width="4" height="3" rx="1" fill="#e3352f"/><rect x="8" y="1" width="4" height="3" rx="1" fill="#e3352f"/><rect x="1" y="4" width="13" height="9" rx="1.5" fill="#e3352f"/><rect x="27" y="12" width="4" height="3" rx="1" fill="#2166c9"/><rect x="32" y="12" width="4" height="3" rx="1" fill="#2166c9"/><rect x="37" y="12" width="4" height="3" rx="1" fill="#2166c9"/><rect x="25" y="15" width="16" height="8" rx="1.5" fill="#2166c9"/></g></svg></b>Ungroup</button>
+    <button id="t-paint" class="tool" title="Paint"><b data-icon="paint" data-box="40x26"></b>Paint</button>
+    <button id="t-copy" class="tool" title="Drag a block to copy it, or tap it to make it the current block"><b data-icon="copy" data-box="40x26"></b>Copy</button>
+    <button id="t-erase" class="tool" title="Erase"><b data-icon="erase" data-box="40x26"></b>Erase</button>
+    <button id="t-rotate" class="tool" title="Rotate (R)"><b data-icon="turn" data-box="40x26"></b>Rotate</button>
+    <button id="t-undo" class="tool" title="Undo (Z)"><b data-icon="undo" data-box="40x26"></b>Undo</button>
+    <button id="t-clear" class="tool" title="Clear all"><b data-icon="clear" data-box="40x26"></b><em>Clear</em></button>
+    <i></i>
+    <button id="t-joints" class="tool" title="Bend hinges: tap a hinge, then set its angle"><b data-icon="joints" data-box="40x26"></b>Joints</button>
+  </div>
+  <div id="current"><span>Current block</span><img id="current-img" alt=""><b id="current-name"></b></div>
+  <div id="game" hidden>
+    <div id="game-head"><span id="game-title"></span><span id="game-level"></span></div>
+    <div id="game-label" hidden></div>
+    <p id="game-text"></p>
+    <img id="game-pic" alt="What to make" hidden>
+    <div id="game-status"></div>
+    <div id="game-count" hidden></div>
+  </div>
+  <div id="game-nav" hidden>
+    <button id="game-clue" class="round" title="Clue" aria-label="Clue" hidden><svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true"><circle cx="17" cy="17" r="10.5" fill="#dff3fc" stroke="#26323f" stroke-width="4"/><path d="M25 25l10 10" stroke="#26323f" stroke-width="6" stroke-linecap="round"/><path d="M11.5 15.5a6 6 0 0 1 5-4.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+    <button id="game-peek" class="round" title="Peek" aria-label="Peek" data-icon="peek" data-box="42x38" hidden></button>
+    <button id="game-prev" class="round" title="Level before" aria-label="Level before" data-icon="prev" data-box="38x36"></button>
+    <button id="game-again" class="round" title="Start over" aria-label="Start over" data-icon="again" data-box="38x38"></button>
+    <button id="game-next" class="round" title="Next level" aria-label="Next level" data-icon="next" data-box="38x36"></button>
+  </div>
+  <div id="welldone" hidden></div>
+  <div id="storage" title="Storage box: drag blocks here to keep them for later">
+    <svg viewBox="0 0 40 34" width="40" height="34" aria-hidden="true"><g stroke="#6b4a2b" stroke-width="2" stroke-linejoin="round"><path d="M4 12h32v18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" fill="#d9a066"/><path d="M2 5h36v7H2z" fill="#e8b97e"/><rect x="15" y="17" width="10" height="5" rx="2" fill="#fffaf0"/></g></svg>
+    <div id="storage-list"></div>
+  </div>
+  <div id="joint" hidden><span>Angle</span><input id="joint-angle" type="range" step="5" aria-label="Hinge angle"><b id="joint-val">0°</b><button id="joint-reset">Straighten</button></div>
+  <div id="filming">● Recording…</div>
+  <div id="hint">Drag a block here. Drag the floor to look around.</div>
+</main>
+<div id="fs-tip" hidden>Full screen is not available in this browser. In Safari, tap Share, then Add to Home Screen, and open Blocks from the Home Screen.</div>
+<div id="start">
+  <div id="home-bg" aria-hidden="true"></div>
+  <button class="round" id="jingle-toggle" title="Music on or off" aria-label="Music on or off"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><g fill="none" stroke="#26323f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#26323f"/><path class="snd-on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="snd-off" d="M17 9l5 6M22 9l-5 6"/></g></svg></button>
+  <button class="round fs" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><g fill="none" stroke="#26323f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path class="fs-in" d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/><path class="fs-out" d="M9 3v6H3M21 9h-6V3M15 21v-6h6M3 15h6v6"/></g></svg></button>
+  <div class="card">
+    <h1 class="logo" role="img" aria-label="Blocks"></h1>
+    <div class="row">
+      <button id="go-tutorial"><b data-icon="tutorial" data-box="150x115"></b>Tutorials</button>
+      <button id="go-build"><b><svg viewBox="0 0 120 112" width="124" height="115" aria-hidden="true"><g stroke="#26323f" stroke-width="2.5" stroke-linejoin="round"><rect x="12" y="84" width="96" height="24" rx="3" fill="#e3352f"/><rect x="18" y="77" width="12" height="8" rx="2" fill="#e3352f"/><rect x="42" y="77" width="12" height="8" rx="2" fill="#e3352f"/><rect x="66" y="77" width="12" height="8" rx="2" fill="#e3352f"/><rect x="90" y="77" width="12" height="8" rx="2" fill="#e3352f"/><rect x="12" y="58" width="48" height="24" rx="3" fill="#2166c9"/><rect x="18" y="51" width="12" height="8" rx="2" fill="#2166c9"/><rect x="42" y="51" width="12" height="8" rx="2" fill="#2166c9"/><rect x="60" y="58" width="48" height="24" rx="3" fill="#f7cf2d"/><rect x="66" y="51" width="12" height="8" rx="2" fill="#f7cf2d"/><rect x="90" y="51" width="12" height="8" rx="2" fill="#f7cf2d"/><rect x="36" y="32" width="48" height="24" rx="3" fill="#2e9e4f"/><rect x="42" y="25" width="12" height="8" rx="2" fill="#2e9e4f"/><rect x="66" y="25" width="12" height="8" rx="2" fill="#2e9e4f"/><rect x="48" y="8" width="24" height="24" rx="3" fill="#f58a1f"/><rect x="54" y="1" width="12" height="8" rx="2" fill="#f58a1f"/></g></svg></b>Build</button>
+      <button id="go-games"><b data-icon="games" data-box="150x115"></b>Games</button>
+    </div>
+  </div>
+</div>
+<div id="picker" hidden>
+  <div class="card">
+    <h1 id="picker-title" role="img" aria-label="Games"></h1>
+    <div id="game-cards"></div>
+    <button id="picker-back">◀ Back</button>
+  </div>
+</div>
+<div id="models" hidden>
+  <div class="sheet">
+    <button id="models-close" aria-label="Close">✕</button>
+    <h2>Models</h2>
+    <div id="models-plain" class="grid"></div>
+    <h2>Models with joints</h2>
+    <div id="models-joints" class="grid"></div>
+  </div>
+</div>
+<script src="../lib/three.min.js?v=149" onload="bbLoaded('three.min.js')"></script>
+<script src="models.js?v=20261223f" onload="bbLoaded('models.js')"></script>
+<script src="icons.js?v=20261223f" onload="bbLoaded('icons.js')"></script>
+<script src="builder.js?v=20261223f" onload="bbLoaded('builder.js')"></script>
+<script src="flat.js?v=20261223f" onload="bbLoaded('flat.js')"></script>
+<script src="games.js?v=20261223f" onload="bbLoaded('games.js')"></script>
+<script src="jingles/jingles.js?v=20261223f" onload="bbLoaded('jingles/jingles.js')"></script>
+<script src="home.js?v=20261223f" onload="bbLoaded('home.js')"></script>
+</body>
+</html>

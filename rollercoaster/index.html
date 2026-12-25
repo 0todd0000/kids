@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Rollercoaster</title>
+<link rel="stylesheet" href="style.css?v=20261222g">
+</head>
+<body>
+<canvas id="view"></canvas>
+
+<header id="top">
+  <div class="logo">ROLLERCOASTER</div>
+  <button id="b-models" class="pill" title="Pick a coaster"><span class="em">🎢</span><span>Coasters</span></button>
+  <div id="tools">
+    <button id="b-lift" class="pill" title="Pull the train up from this ball to the next one">
+      <svg viewBox="0 0 32 24"><path d="M3 20L27 6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M9 11l5-3M15 8l5-3" stroke="#f08c00" stroke-width="3" stroke-linecap="round"/><path d="M29 5l-7 0 3 6z" fill="currentColor"/></svg><span>Lift</span></button>
+    <button id="b-loop" class="pill" title="Make a loop here">
+      <svg viewBox="0 0 32 24"><path d="M2 21h10c6 0 10-4 10-9s-3-8-6-8-6 3-6 8 4 9 10 9h10" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg><span>Loop</span></button>
+    <button id="b-del" class="round" title="Remove this ball" aria-label="Remove this ball">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="#e03131" stroke-width="3.4" stroke-linecap="round"/></svg></button>
+  </div>
+  <span class="grow"></span>
+  <div id="stats">
+    <div class="stat" title="Track length"><small>Long</small><b id="s-len">0 m</b></div>
+    <div class="stat" title="Highest point"><small>High</small><b id="s-high">0 m</b></div>
+    <div class="stat" title="Top speed"><small>Fast</small><b id="s-fast">0 km/h</b></div>
+  </div>
+  <button id="b-undo" class="round" title="Undo" aria-label="Undo">
+    <svg viewBox="0 0 24 24"><path d="M9 4L4 9l5 5M4 9h10a5.5 5.5 0 010 11h-3" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+</header>
+
+<div id="hint" hidden></div>
+<div id="toast" hidden></div>
+<div id="warn" hidden>!</div>
+<div id="h-up" hidden title="Up and down"><svg viewBox="0 0 24 24"><path d="M12 3v18M6 9l6-6 6 6M6 15l6 6 6-6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+
+<div id="foot">
+  <button id="b-land" class="round" title="Change the land" aria-label="Change the land"><span class="em">🌲</span></button>
+  <button id="b-file" class="round" title="File" aria-label="File">
+    <svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M9 12h7M9 16h7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+  </button>
+  <button id="b-full" class="round" title="Full screen" aria-label="Full screen">
+    <svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+</div>
+
+<div id="pop-file" class="pop" hidden>
+  <button data-act="new">New</button>
+  <button data-act="open">Open…</button>
+  <button data-act="save">Save</button>
+</div>
+<div id="pop-models" class="pop" hidden></div>
+<input type="file" id="file-in" accept=".json,application/json" hidden>
+
+<footer id="bar">
+  <button id="b-play" class="round big" title="Go!" aria-label="Go">
+    <svg class="i-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>
+    <svg class="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>
+  </button>
+  <button id="b-rew" class="round" title="Go backward" aria-label="Go backward">
+    <svg viewBox="0 0 24 24"><path d="M12 5v14L3 12zM21 5v14l-9-7z" fill="currentColor"/></svg></button>
+  <button id="b-ff" class="round" title="Go fast" aria-label="Go fast">
+    <svg viewBox="0 0 24 24"><path d="M3 5v14l9-7zM12 5v14l9-7z" fill="currentColor"/></svg></button>
+  <div class="seg" id="views" aria-label="Camera">
+    <button data-v="watch"><span class="em">👀</span><span>Watch</span></button>
+    <button data-v="ride"><span class="em">🙌</span><span>Ride</span></button>
+    <button data-v="chase"><span class="em">🎥</span><span>Follow</span></button>
+  </div>
+  <div id="meter">
+    <div class="dial"><b id="m-speed">0</b><small>km/h</small></div>
+    <div id="scrub" title="Slide to any part of the ride"><i></i><b></b></div>
+    <div class="dial"><b id="m-high">0</b><small>m high</small></div>
+  </div>
+</footer>
+
+<script src="../lib/three.min.js?v=149"></script>
+<script src="models.js?v=20261222g"></script>
+<script src="rc.js?v=20261222g"></script>
+</body>
+</html>
